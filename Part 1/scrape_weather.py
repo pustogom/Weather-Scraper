@@ -138,3 +138,5 @@ for month_key in sorted(all_weather_data.keys(), reverse=True):  # Sort the keys
     print(f"Weather data for {month_key}:")
     for date, daily_temps in month_data["weather"].items():
         print(f"  Date: {date}, Max Temp: {daily_temps['Max']}, Min Temp: {daily_temps['Min']}, Mean Temp: {daily_temps['Mean']}")
+
+#I'm making a note to make a point
