@@ -1,7 +1,6 @@
 from html.parser import HTMLParser
 import urllib.request
 import datetime
-from db_operations import DBOperations  # Import the DBOperations class
 
 class WeatherScraper(HTMLParser):
     def __init__(self, year, month):
@@ -11,11 +10,15 @@ class WeatherScraper(HTMLParser):
         self.current_row = []  # List to store current row data
         self.year = year
         self.month = month
+        self.caption = []  # Store the caption text as a list
+        self.seen_captions = set()  # Set to track seen parts of the caption
 
     def handle_starttag(self, tag, attrs):
         if tag == 'tr':  # Start of a new row
             self.in_row = True
             self.current_row = []  # Reset for new row
+        elif tag == 'caption':  # Start of the caption tag
+            self.is_caption = True  # Flag to capture caption text
 
     def handle_endtag(self, tag):
         if tag == 'tr' and self.in_row:
@@ -45,13 +48,19 @@ class WeatherScraper(HTMLParser):
                     self.weather[full_date] = daily_temps
 
             self.in_row = False
-
+        elif tag == 'caption':  # End of the caption tag
+            self.is_caption = False  # End the caption text capture
 
     def handle_data(self, data):
         if self.in_row:
             data = data.strip()  # Clean up the data
             if data:  # Avoid adding empty data
                 self.current_row.append(data)
+        if hasattr(self, 'is_caption') and self.is_caption:
+            caption_text = data.strip()
+            if caption_text and caption_text not in self.seen_captions:  # Ensure no duplicates
+                self.caption.append(caption_text)  # Append caption text to list
+                self.seen_captions.add(caption_text)  # Track it in the set
 
     def replace_legend_m(self, value):
         """Helper function to replace 'LegendM' with 'M'"""
@@ -65,19 +74,31 @@ class WeatherScraper(HTMLParser):
         except ValueError:
             return value == "M"  # Accept "M" as valid
 
-# Get the current date
-today = datetime.datetime.today()
+# Function to generate the list of months between two dates
+def generate_month_range(start_date, end_date):
+    months = []
+    current_date = start_date
+    while current_date <= end_date:
+        months.append(current_date)
+        # Move to the next month
+        next_month = current_date.replace(day=28) + datetime.timedelta(days=4)
+        current_date = next_month.replace(day=1)
+    return months
 
-# Prepare a dictionary to store all the data for the last 12 months
+# Input: Set the start and end dates for the range
+start_date = datetime.datetime(1996, 1, 1)  # Example: May 2023
+end_date = datetime.datetime(1997, 1, 31)  # Example: March 2024
+
+# Prepare a dictionary to store all the data for the date range
 all_weather_data = {}
 
-# Initialize the database operations
-db_ops = DBOperations()  # This will initialize the SQLite database
+# Loop over the months in the date range
+months_in_range = generate_month_range(start_date, end_date)
 
-# Loop over the last 12 months
-for i in range(12):
-    # Calculate the month and year for each of the last 12 months
-    month_date = today - datetime.timedelta(days=30 * i)
+# Sort the months in reverse order (most recent first)
+months_in_range.reverse()
+
+for month_date in months_in_range:
     year = month_date.year
     month = month_date.month
 
@@ -98,15 +119,18 @@ for i in range(12):
     # Feed the HTML to the parser
     myparser.feed(html)
 
+    # Combine the caption parts into a single string
+    full_caption = ' '.join(myparser.caption)
+
     # Store the weather data for this month in the all_weather_data dictionary
     month_key = f"{year_str}-{month_str}"
-    all_weather_data[month_key] = {"weather": myparser.weather}
+    all_weather_data[month_key] = {
+        "caption": full_caption,
+        "weather": myparser.weather
+    }
 
-    # Save the scraped data for this month to the database
-    db_ops.save_data(myparser.weather, location="Winnipeg")
-
-# Print out the weather data for the last 12 months
+# Print out the weather data for the specified date range, preceded by the caption
 for month_key, month_data in all_weather_data.items():
-    print(f"Weather data for {month_key}:")
+    print(f"Weather data for {month_key} (Caption: {month_data['caption']}):")
     for date, daily_temps in month_data["weather"].items():
         print(f"  Date: {date}, Max Temp: {daily_temps['Max']}, Min Temp: {daily_temps['Min']}, Mean Temp: {daily_temps['Mean']}")
