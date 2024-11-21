@@ -45,21 +45,20 @@ class DBOperations:
         select_query = """
         SELECT sample_date, min_temp, max_temp, avg_temp
         FROM weather_data
-        WHERE location = ?  -- Filter by location
+        WHERE location = ?
+        ORDER BY sample_date ASC;  -- Ensure dates are in ascending order
         """
-        params = [location]  # Default parameter is location
-        # Add date range filters if provided
+        params = [location]
         if start_date and end_date:
-            select_query += " AND sample_date BETWEEN ? AND ?"
+            select_query = select_query.replace("ORDER BY sample_date ASC;", "AND sample_date BETWEEN ? AND ? ORDER BY sample_date ASC;")
             params.extend([start_date, end_date])
         elif start_date:
-            select_query += " AND sample_date >= ?"
+            select_query = select_query.replace("ORDER BY sample_date ASC;", "AND sample_date >= ? ORDER BY sample_date ASC;")
             params.append(start_date)
         elif end_date:
-            select_query += " AND sample_date <= ?"
+            select_query = select_query.replace("ORDER BY sample_date ASC;", "AND sample_date <= ? ORDER BY sample_date ASC;")
             params.append(end_date)
 
-        # Execute the query and return fetched rows
         with DBCM(self.db_name) as cursor:
             cursor.execute(select_query, tuple(params))
             return cursor.fetchall()

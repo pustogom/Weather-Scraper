@@ -5,7 +5,7 @@ connection = sqlite3.connect('weather_data.db')
 cursor = connection.cursor()
 
 # Query the database
-query = "SELECT * FROM weather_data;"
+query = "SELECT * FROM weather_data ORDER BY sample_date DESC;"
 cursor.execute(query)
 
 # Fetch and display results

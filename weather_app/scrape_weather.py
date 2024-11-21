@@ -1,8 +1,9 @@
-# Import necessary libraries for HTML parsing, web requests, datetime, and threading
+# Import necessary libraries for HTML parsing, web requests, datetime, threading, and database
 from html.parser import HTMLParser
 import urllib.request
 import datetime
 import threading
+from db_operations import DBOperations  # Import the DBOperations class
 
 class WeatherScraper(HTMLParser):
     def __init__(self, year, month):
@@ -80,7 +81,6 @@ class WeatherScraper(HTMLParser):
         except ValueError:
             return value == "M"
 
-
 def generate_month_range(start_date, end_date):
     months = []
     current_date = start_date
@@ -90,6 +90,8 @@ def generate_month_range(start_date, end_date):
         current_date = previous_month
     return months
 
+# Add a threading lock to ensure thread-safe database writes
+db_lock = threading.Lock()
 
 def fetch_weather_data_for_month(month_date):
     year = month_date.year
@@ -107,12 +109,16 @@ def fetch_weather_data_for_month(month_date):
     full_caption = ' '.join(myparser.caption)
     month_key = f"{year_str}-{month_str}"
 
-    # Only store data if caption is not ignored
     if not myparser.ignore:
+        # Save data to all_weather_data
         all_weather_data[month_key] = {
             "caption": full_caption,
             "weather": myparser.weather
         }
+
+        # Use the lock to ensure thread-safe writes
+        with db_lock:
+            db_ops.save_data(myparser.weather, location="Winnipeg")
 
 def threaded_weather_scraping(start_date, end_date):
     global all_weather_data
@@ -136,8 +142,13 @@ end_date = datetime.datetime(1996, 10, 1)  # October 1996
 
 all_weather_data = {}
 
+# Initialize the database operations
+db_ops = DBOperations()
+
+# Start threaded weather scraping
 threaded_weather_scraping(start_date, end_date)
 
+# Print out the weather data
 for month_key, month_data in sorted(all_weather_data.items(), reverse=True):
     print(f"Weather data for {month_key} (Caption: {month_data['caption']}):")
     for date, daily_temps in sorted(month_data["weather"].items(), reverse=True):
