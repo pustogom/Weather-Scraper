@@ -149,7 +149,7 @@ def threaded_weather_scraping(start_date, end_date):
 # Automatically calculate the date range to scrape
 current_date = datetime.datetime.now()  # Get the current date
 start_date = current_date  # Set the start date to the current date
-end_date = datetime.datetime(2000, 1, 1)  # Set the end date to October 1996
+end_date = datetime.datetime(2023, 1, 1)  # Set the end date to October 1996
 
 all_weather_data = {}  # Dictionary to store all scraped weather data
 
