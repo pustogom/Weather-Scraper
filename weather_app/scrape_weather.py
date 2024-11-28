@@ -5,6 +5,12 @@ import datetime
 import threading
 from db_operations import DBOperations  # Import the DBOperations class
 
+# Initialize the all_weather_data dictionary globally
+all_weather_data = {}
+
+# Initialize DBOperations instance globally
+db_ops = DBOperations()
+
 # WeatherScraper class extends HTMLParser to parse weather data from HTML tables
 class WeatherScraper(HTMLParser):
     def __init__(self, year, month):
@@ -146,21 +152,20 @@ def threaded_weather_scraping(start_date, end_date):
     for thread in threads:
         thread.join()
 
+    # Print out the collected weather data
+    for month_key, month_data in sorted(all_weather_data.items(), reverse=True):
+        print(f"Weather data for {month_key} (Caption: {month_data['caption']}):")
+        for date, daily_temps in sorted(month_data["weather"].items(), reverse=True):
+            print(f"  Date: {date}, Max Temp: {daily_temps['Max']}, Min Temp: {daily_temps['Min']}, Mean Temp: {daily_temps['Mean']}")
+
+"""
 # Automatically calculate the date range to scrape
 current_date = datetime.datetime.now()  # Get the current date
 start_date = current_date  # Set the start date to the current date
 end_date = datetime.datetime(2023, 1, 1)  # Set the end date to October 1996
 
-all_weather_data = {}  # Dictionary to store all scraped weather data
-
-# Initialize the DBOperations instance
-db_ops = DBOperations()
-
-# Start the weather scraping in parallel using threads
 threaded_weather_scraping(start_date, end_date)
 
-# Print out the collected weather data
-for month_key, month_data in sorted(all_weather_data.items(), reverse=True):
-    print(f"Weather data for {month_key} (Caption: {month_data['caption']}):")
-    for date, daily_temps in sorted(month_data["weather"].items(), reverse=True):
-        print(f"  Date: {date}, Max Temp: {daily_temps['Max']}, Min Temp: {daily_temps['Min']}, Mean Temp: {daily_temps['Mean']}")
+"""
+
+
