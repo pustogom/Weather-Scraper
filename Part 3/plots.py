@@ -1,7 +1,7 @@
 from plot_operations import PlotOperations
 
 def main():
-    plot_ops = PlotOperations()
+    plot_ops = PlotOperations(csv_filename="weather_data.csv")
     while True:
         print("\nChoose an option:")
         print("1. Generate a boxplot for a range of years")
@@ -18,7 +18,7 @@ def main():
                 print("Invalid input. Please enter valid years.")
         elif choice == "2":
             try:
-                year = int(input("Enter the year (ex. 2020): "))
+                year = int(input("Enter the year (ex. 2024): "))
                 month = int(input("Enter the month (1-12): "))
                 if 1 <= month <= 12:
                     plot_ops.plot_lineplot(year, month)
