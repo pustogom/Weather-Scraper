@@ -2,6 +2,7 @@ import subprocess
 import datetime
 from scrape_weather import threaded_weather_scraping  # Import the scraping function
 from query_weather import query_weather  # Import query_weather function
+import matplotlib.pyplot as plt
 
 class WeatherProcessor:
     def __init__(self):
@@ -42,14 +43,11 @@ class WeatherProcessor:
         # Once scraping is done, query the weather data and export to CSV
         query_weather()  # This will query the database and export the results to CSV
 
-    def scrape_weather_data_custom(self):
+    def scrape_weather_data_custom(self, start_date_str, end_date_str):
         """Scrapes weather data based on user-defined start and end dates."""
         print("Starting weather data scraping (custom dates)...")
 
-        # Ask the user for start and end dates, using a default end date of today
-        start_date_str = input("Enter the latest date in set (YYYY-MM-DD): ")
-        end_date_str = input("Enter the earliest date in set (YYYY-MM-DD): ")
-
+        # Convert the date strings to datetime objects
         try:
             start_date = datetime.datetime.strptime(start_date_str, "%Y-%m-%d")
             end_date = datetime.datetime.strptime(end_date_str, "%Y-%m-%d")
@@ -64,6 +62,7 @@ class WeatherProcessor:
 
         # Once scraping is done, query the weather data and export to CSV
         query_weather()  # This will query the database and export the results to CSV
+
 
     def run_plotting(self):
         """Runs the plotting script."""
@@ -80,6 +79,7 @@ class WeatherProcessor:
     def process_weather_data(self):
         """Placeholder for processing logic (no change)."""
         print("Processing weather data...")
+
 
 def main():
     weather_processor = WeatherProcessor()
