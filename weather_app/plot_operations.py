@@ -1,8 +1,22 @@
+"""
+Description: This module defines the PlotOperations class, which provides methods to fetch weather data 
+             from a CSV file and generate various types of plots (boxplot and line plot) to visualize 
+             temperature data over time. It includes functionality for extracting, processing, and 
+             visualizing temperature data from a specified year range or a specific month in a year.
+Author: Angelo Marcial + Mischa Pustogorodsky
+"""
+
 import csv
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 
+
+# Module docstring
+""" This module contains the PlotOperations class to fetch, process, and plot weather data. """
+
 class PlotOperations:
+    """Class for performing operations related to plotting weather data."""
+
     def __init__(self, csv_filename="weather_data.csv"):
         """Initialize the class with the CSV filename."""
         self.csv_filename = csv_filename  # CSV file containing weather data
@@ -12,7 +26,7 @@ class PlotOperations:
         Fetch weather data from the CSV file for the specified year range.
         """
         weather_data = []
-        with open(self.csv_filename, mode="r") as file:
+        with open(self.csv_filename, mode="r", encoding="utf-8") as file:
             reader = csv.DictReader(file)
             for row in reader:
                 try:
@@ -24,8 +38,7 @@ class PlotOperations:
                                 "sample_date": row["sample_date"],
                                 "avg_temp": avg_temp,
                             })
-                except (ValueError, KeyError) as e:
-                    # Skip rows with invalid data
+                except (ValueError, KeyError):  # Skip rows with invalid data
                     continue
         return weather_data
 
@@ -51,23 +64,21 @@ class PlotOperations:
 
         # Plot the boxplot
         plt.figure(figsize=(10, 6))
-        bp = plt.boxplot(
+        plt.boxplot(
             boxplot_data,
             labels=[str(m) for m in range(1, 13)],
             patch_artist=False,
-            flierprops=dict(marker="o", color="black", markersize=5),  
-            medianprops=dict(color="orange"), 
-            whiskerprops=dict(color="black"),  
-            capprops=dict(color="black"),  
-            boxprops=dict(color="black")  
+            flierprops={"marker": "o", "color": "black", "markersize": 5},
+            medianprops={"color": "orange"},
+            whiskerprops={"color": "black"},
+            capprops={"color": "black"},
+            boxprops={"color": "black"}
         )
 
         plt.title(f"Monthly Temperature Distribution for: {start_year} to {end_year}")
         plt.xlabel("Month")
         plt.ylabel("Temperature (Celsius)")
         plt.show()
-
-    import matplotlib.dates as mdates
 
     def plot_lineplot(self, year, month):
         """
@@ -107,16 +118,13 @@ class PlotOperations:
 
         # Format the x-axis to show full dates
         plt.gca().xaxis.set_major_formatter(mdates.DateFormatter("%Y-%m-%d"))
-        plt.gca().xaxis.set_major_locator(mdates.DayLocator()) 
+        plt.gca().xaxis.set_major_locator(mdates.DayLocator())
 
         # Set x-axis limits to fit only the selected month
         plt.xlim(min(full_dates_dt), max(full_dates_dt))
 
-        plt.xticks(rotation=45)  
+        plt.xticks(rotation=45)
         plt.grid(True)
         plt.tight_layout()
         plt.legend()
         plt.show()
-
-
-
